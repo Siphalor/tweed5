@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `weaver-pojo-serde-ext`: Allow declaring `@EntryReadWriteConfig` on type use.
 
+### Fixed
+
+- `serde-extension`: Fix empty collections not being read correctly by `CollectionReaderWriter`.
+
 ## [0.9.0] - 2026-05-24
 
 ### Added

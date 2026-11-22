@@ -153,6 +153,7 @@ public class TweedEntryReaderWriterImpls {
 		public TweedReadResult<C> read(TweedDataReader reader, CollectionConfigEntry<T, C> entry, TweedReadContext context) {
 			return requireToken(reader, TweedDataToken::isListStart, "Expected list start", context).andThen(_token -> {
 				if (reader.peekToken().isListEnd()) {
+					reader.readToken();
 					return TweedReadResult.ok(entry.instantiateCollection(0));
 				}
 
