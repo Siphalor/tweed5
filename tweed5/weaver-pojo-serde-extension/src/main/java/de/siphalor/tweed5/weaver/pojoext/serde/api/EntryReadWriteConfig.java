@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 /**
  * {@code <spec> = <id> [ "(" <spec> ( "," <spec> )* ")" ] }
  */
-@Target({ElementType.FIELD, ElementType.TYPE})
+@Target({ElementType.TYPE_USE, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface EntryReadWriteConfig {
 	String value() default "";
