@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Objects;
 
-public class LogCaptureMockitoExtension implements Extension, ParameterResolver, AfterEachCallback {
+public class LogCaptureJunitExtension implements Extension, ParameterResolver, AfterEachCallback {
 	@Override
 	public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws
 			ParameterResolutionException {

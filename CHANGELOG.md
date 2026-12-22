@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `utils`: Add `NullableOptional` to distinguish absent values from present `null` values.
+
+### Changed
+
+- **Breaking**@`default-extensions`: Change `PresetsExtension#presetValue` to return `NullableOptional`, distinguishing
+  missing presets from presets explicitly set to `null`.
+- **Breaking**@`serde-extension`: Skip over non-fatal elements when reading collections. Issues are accumulated.
+
+### Fixed
+
+- `default-extensions`: Apply read and validation fallbacks only when the requested preset exists.
+- `weaver-pojo-presets-extension`: Improvements to handling of `null` presets.
+
 ## [0.9.1] - 2026-11-22
 
 ### Added

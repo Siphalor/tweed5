@@ -13,6 +13,7 @@ import de.siphalor.tweed5.defaultextensions.validation.api.result.ValidationIssu
 import de.siphalor.tweed5.defaultextensions.validation.api.result.ValidationResult;
 import de.siphalor.tweed5.defaultextensions.validationfallback.api.ValidationFallbackExtension;
 import de.siphalor.tweed5.patchwork.api.PatchworkPartAccess;
+import de.siphalor.tweed5.utils.api.NullableOptional;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -94,7 +95,11 @@ public class ValidationFallbackExtensionImpl implements ValidationFallbackExtens
 					}
 					PresetsExtension presetsExtension = getOrResolvePresetsExtension();
 
-					T fallbackValue = presetsExtension.presetValue(configEntry, fallbackPresetName);
+					NullableOptional<T> preset = presetsExtension.presetValue(configEntry, fallbackPresetName);
+					if (!preset.exists()) {
+						return result;
+					}
+					T fallbackValue = preset.value();
 					if (fallbackValue != null) {
 						if (configEntry.valueClass().isInstance(fallbackValue)) {
 							fallbackValue = configEntry.deepCopy(fallbackValue);
@@ -125,8 +130,13 @@ public class ValidationFallbackExtensionImpl implements ValidationFallbackExtens
 				@Override
 				public <T> String description(ConfigEntry<T> configEntry) {
 					if (Boolean.TRUE.equals(configEntry.extensionsData().get(hasToStringAccess))) {
-						T fallbackValue = getOrResolvePresetsExtension().presetValue(configEntry, fallbackPresetName);
-						return inner.description(configEntry) + "\n\nDefault/Fallback value: " + fallbackValue;
+						NullableOptional<T> preset = getOrResolvePresetsExtension().presetValue(
+								configEntry,
+								fallbackPresetName
+						);
+						if (preset.exists()) {
+							return inner.description(configEntry) + "\n\nDefault/Fallback value: " + preset.value();
+						}
 					}
 					return inner.description(configEntry);
 				}

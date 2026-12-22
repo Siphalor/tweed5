@@ -25,7 +25,7 @@ public class DefaultPresetWeavingProcessor<T> implements TweedPojoWeavingExtensi
 								+ " if " + PresetsExtension.class.getSimpleName() + " is registered"
 				));
 
-		if (presetsExtension.presetValue(configContainer.rootEntry(), PresetsExtension.DEFAULT_PRESET_NAME) != null) {
+		if (presetsExtension.presetValue(configContainer.rootEntry(), PresetsExtension.DEFAULT_PRESET_NAME).exists()) {
 			log.debug("Default preset already registered, skipping auto instantiation");
 			return;
 		}

@@ -174,7 +174,7 @@ public class TweedEntryReaderWriterImpls {
 									SubEntryKey.structured(CollectionConfigEntry.ELEMENT_KEY, Integer.toString(i))
 							);
 							issues.addAll(Arrays.asList(elementResult.issues()));
-							if (elementResult.isFailed() || elementResult.isError()) {
+							if (elementResult.isFailed()) {
 								return TweedReadResult.failed(issues.toArray(new TweedReadIssue[0]));
 							} else if (elementResult.hasValue()) {
 								list.add(elementResult.value());
@@ -193,7 +193,10 @@ public class TweedEntryReaderWriterImpls {
 				}
 				C result = entry.instantiateCollection(list.size());
 				result.addAll(list);
-				return TweedReadResult.ok(result);
+				if (issues.isEmpty()) {
+					return TweedReadResult.ok(result);
+				}
+				return TweedReadResult.withIssues(result, issues.toArray(new TweedReadIssue[0]));
 			}, context);
 		}
 

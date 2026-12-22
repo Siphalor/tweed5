@@ -3,6 +3,7 @@ package de.siphalor.tweed5.defaultextensions.presets.api;
 import de.siphalor.tweed5.core.api.entry.ConfigEntry;
 import de.siphalor.tweed5.core.api.extension.TweedExtension;
 import de.siphalor.tweed5.defaultextensions.presets.impl.PresetsExtensionImpl;
+import de.siphalor.tweed5.utils.api.NullableOptional;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
@@ -19,7 +20,7 @@ public interface PresetsExtension extends TweedExtension {
 		return EXTENSION_ID;
 	}
 
-	static <C extends ConfigEntry<T>, T> Consumer<C> presetValue(String name, T value) {
+	static <C extends ConfigEntry<T>, T extends @Nullable Object> Consumer<C> presetValue(String name, T value) {
 		return entry -> {
 			PresetsExtension extension = entry.container().extension(PresetsExtension.class)
 					.orElseThrow(() -> new IllegalStateException("No presets extension registered"));
@@ -27,7 +28,7 @@ public interface PresetsExtension extends TweedExtension {
 		};
 	}
 
-	static <C extends ConfigEntry<T>, T> Function<C, @Nullable T> presetValue(String name) {
+	static <C extends ConfigEntry<T>, T extends @Nullable Object> Function<C, NullableOptional<T>> presetValue(String name) {
 		return entry -> {
 			PresetsExtension extension = entry.container().extension(PresetsExtension.class)
 					.orElseThrow(() -> new IllegalStateException("No presets extension registered"));
@@ -37,5 +38,5 @@ public interface PresetsExtension extends TweedExtension {
 
 	<T extends @Nullable Object> void presetValue(ConfigEntry<T> entry, String name, T value);
 
-	<T extends @Nullable Object> @Nullable T presetValue(ConfigEntry<T> entry, String name);
+	<T extends @Nullable Object> NullableOptional<T> presetValue(ConfigEntry<T> entry, String name);
 }

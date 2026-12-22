@@ -11,13 +11,12 @@ import de.siphalor.tweed5.defaultextensions.readfallback.api.ReadFallbackExtensi
 import de.siphalor.tweed5.defaultextensions.validation.api.ValidationExtension;
 import de.siphalor.tweed5.serde.extension.api.extension.ReaderMiddlewareContext;
 import de.siphalor.tweed5.serde.extension.api.read.result.TweedReadResult;
-import lombok.extern.apachecommons.CommonsLog;
+import de.siphalor.tweed5.utils.api.NullableOptional;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Collections;
 import java.util.Set;
 
-@CommonsLog
 public class ReadFallbackExtensionImpl implements ReadFallbackExtension, ReadWriteRelatedExtension {
 	private final ConfigContainer<?> configContainer;
 
@@ -54,9 +53,13 @@ public class ReadFallbackExtensionImpl implements ReadFallbackExtension, ReadWri
 				return (TweedEntryReader<Object, @NonNull ConfigEntry<Object>>) (reader, entry, readContext) ->
 						castedInner.read(reader, entry, readContext).catchError(
 								issues -> {
-									Object fallback =
-											presetsExtension.presetValue(entry, PresetsExtension.DEFAULT_PRESET_NAME);
-									return TweedReadResult.withIssues(fallback, issues);
+									NullableOptional<Object> fallback
+											= presetsExtension.presetValue(entry, PresetsExtension.DEFAULT_PRESET_NAME);
+									if (fallback.exists()) {
+										return TweedReadResult.withIssues(fallback.value(), issues);
+									} else {
+										return TweedReadResult.error(issues);
+									}
 								},
 								readContext
 						);

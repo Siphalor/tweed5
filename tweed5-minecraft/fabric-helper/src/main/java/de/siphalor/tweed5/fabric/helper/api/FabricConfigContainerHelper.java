@@ -12,6 +12,7 @@ import de.siphalor.tweed5.serde.extension.api.read.result.TweedReadResult;
 import de.siphalor.tweed5.serde_api.api.TweedDataReader;
 import de.siphalor.tweed5.serde_api.api.TweedDataWriter;
 import de.siphalor.tweed5.serde_api.api.TweedSerde;
+import de.siphalor.tweed5.utils.api.NullableOptional;
 import lombok.CustomLog;
 import lombok.Getter;
 import net.fabricmc.loader.api.FabricLoader;
@@ -62,8 +63,7 @@ public class FabricConfigContainerHelper<T extends @Nullable Object> {
 	}
 
 	public T loadAndUpdateInConfigDirectory() {
-		T defaultPresetValue = getDefaultPresetValue();
-		return loadAndUpdateInConfigDirectory(() -> configContainer.rootEntry().deepCopy(defaultPresetValue));
+		return loadAndUpdateInConfigDirectory(this::getDefaultPresetValueInstance);
 	}
 
 	public T loadAndUpdateInConfigDirectory(Supplier<T> defaultValueSupplier) {
@@ -108,8 +108,7 @@ public class FabricConfigContainerHelper<T extends @Nullable Object> {
 	}
 
 	public T readConfigInConfigDirectory() {
-		T defaultPresetValue = getDefaultPresetValue();
-		return readConfigInConfigDirectory(() -> configContainer.rootEntry().deepCopy(defaultPresetValue));
+		return readConfigInConfigDirectory(this::getDefaultPresetValueInstance);
 	}
 
 	public T readConfigInConfigDirectory(Supplier<T> defaultValueSupplier) {
@@ -215,8 +214,15 @@ public class FabricConfigContainerHelper<T extends @Nullable Object> {
 		}
 		return tempConfigDirectory;
 	}
+	
+	private @Nullable T getDefaultPresetValueInstance() {
+		return getDefaultPresetValue()
+				.map(value -> configContainer.rootEntry().deepCopy(value))
+				.flatten()
+				.orElse(null);
+	}
 
-	private T getDefaultPresetValue() {
+	private NullableOptional<T> getDefaultPresetValue() {
 		if (presetsExtension == null) {
 			throw new IllegalStateException(
 					"No presets extension registered, either register such extension or provide a default value manually"

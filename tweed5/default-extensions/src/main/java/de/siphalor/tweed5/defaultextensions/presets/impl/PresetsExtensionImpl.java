@@ -6,6 +6,7 @@ import de.siphalor.tweed5.core.api.extension.TweedExtensionSetupContext;
 import de.siphalor.tweed5.defaultextensions.presets.api.PresetsExtension;
 import de.siphalor.tweed5.patchwork.api.Patchwork;
 import de.siphalor.tweed5.patchwork.api.PatchworkPartAccess;
+import de.siphalor.tweed5.utils.api.NullableOptional;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
@@ -25,6 +26,10 @@ public class PresetsExtensionImpl implements PresetsExtension {
 					"The preset value is not of the expected type " + entry.valueClass().getName()
 			);
 		}
+		if (value == null) {
+			getOrCreatePresetsData(entry.extensionsData()).put(name, null);
+			return;
+		}
 		entry.visitInOrder(new ConfigEntryValueVisitor() {
 			@Override
 			public <U> void visitEntry(ConfigEntry<U> entry, U value) {
@@ -34,9 +39,14 @@ public class PresetsExtensionImpl implements PresetsExtension {
 	}
 
 	@Override
-	public <T> @Nullable T presetValue(ConfigEntry<T> entry, String name) {
+	public <T extends @Nullable Object> NullableOptional<T> presetValue(ConfigEntry<T> entry, String name) {
+		Map<String, Object> presetsData = getPresetsData(entry.extensionsData());
+		Object presetValue = presetsData.get(name);
+		if (presetValue == null && !presetsData.containsKey(name)) {
+			return NullableOptional.empty();
+		}
 		//noinspection unchecked
-		return (T) getPresetsData(entry.extensionsData()).get(name);
+		return NullableOptional.of((T) presetValue);
 	}
 
 	private Map<String, Object> getOrCreatePresetsData(Patchwork extensionsData) {
