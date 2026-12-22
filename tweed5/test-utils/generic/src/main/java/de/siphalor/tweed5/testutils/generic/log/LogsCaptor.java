@@ -9,6 +9,13 @@ import lombok.RequiredArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * API allowing access to captured logs.
+ * <p>
+ * Use with {@link LogCaptureJunitExtension} and inject as a parameter with the target log class.
+ * @param <T> the target class whose logs are captured
+ */
+@SuppressWarnings("unused")
 @RequiredArgsConstructor
 public class LogsCaptor<T> extends AppenderBase<ILoggingEvent> {
 	private final Logger logger;
